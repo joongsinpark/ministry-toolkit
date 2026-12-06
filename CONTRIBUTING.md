@@ -11,7 +11,7 @@
 ## 도구 만드는 규칙
 
 - **설치 없이 브라우저에서**: 순수 HTML/CSS/JavaScript로 만듭니다. 빌드 도구, 서버, 로그인이 필요 없어야 합니다.
-- **한 폴더에 하나**: `site/tools/NN-tool-name/index.html` 형식으로 넣습니다. `NN`은 두 자리 순번, `tool-name`은 영문 소문자·하이픈입니다.
+- **한 폴더에 하나**: `docs/tools/NN-tool-name/index.html` 형식으로 넣습니다. `NN`은 두 자리 순번, `tool-name`은 영문 소문자·하이픈입니다.
 - **개인정보를 밖으로 보내지 않기**: 입력한 값은 브라우저 안(필요하면 `localStorage`)에만 두고, 외부 서버로 전송하지 않습니다. 광고·추적 스크립트는 넣지 않습니다.
 - **모바일 우선**: 휴대폰 화면에서 먼저 확인하고, 인쇄했을 때도 읽히게 만듭니다.
 - **한국어 기본, 영어 병기**: 화면 문구는 한국어를 기본으로 하고 가능하면 영어도 함께 표시합니다.
@@ -23,7 +23,7 @@
 git clone https://github.com/joongsinpark/ministry-toolkit.git
 cd ministry-toolkit
 git checkout -b tool/새-도구-이름
-# site/tools/NN-tool-name/index.html 작성, site/index.html 목록에 카드 추가
+# docs/tools/NN-tool-name/index.html 작성, docs/index.html 목록에 카드 추가
 git add . && git commit -m "feat: add NN tool-name"
 git push -u origin tool/새-도구-이름
 ```
