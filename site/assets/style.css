@@ -1,0 +1,315 @@
+/* ministry-toolkit — portal styles */
+:root {
+  --ink: #14201c;
+  --ink-soft: #4b5a55;
+  --paper: #fbfaf7;
+  --card: #ffffff;
+  --line: #e4e0d6;
+  --accent: #0f6b5c;
+  --accent-soft: #e6f2ee;
+  --amber: #b4741d;
+  --amber-soft: #fbf0dd;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(20, 32, 28, 0.05), 0 8px 24px -12px rgba(20, 32, 28, 0.18);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1100px 520px at 12% -10%, #eef4f0 0%, rgba(238, 244, 240, 0) 60%),
+    var(--paper);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+}
+
+a { color: var(--accent); }
+
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 20px 72px;
+}
+
+/* header */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 0 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  padding: 3px;
+  gap: 2px;
+}
+
+.lang-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.lang-toggle button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* hero */
+.hero {
+  padding: 64px 0 44px;
+  max-width: 640px;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 4px 12px;
+  margin: 0 0 18px;
+}
+
+.hero h1 {
+  margin: 0 0 16px;
+  font-size: clamp(30px, 5.2vw, 44px);
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+.hero p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 17px;
+}
+
+.hero .points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.hero .points li {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+/* section */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 18px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.section-head span {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* tools */
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.tool-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 22px 20px;
+  text-decoration: none;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.tool-card:hover,
+.tool-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: #cfd8d2;
+  box-shadow: 0 2px 4px rgba(20, 32, 28, 0.06), 0 18px 34px -18px rgba(20, 32, 28, 0.32);
+  outline: none;
+}
+
+.tool-card .meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tool-card .meta .day {
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 2px 8px;
+  letter-spacing: 0.02em;
+}
+
+.tool-card h3 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+
+.tool-card p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
+
+.tool-card .go {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.tool-card.ghost {
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--ink-soft);
+}
+
+.tool-card.ghost .meta { color: var(--amber); }
+.tool-card.ghost .meta .day { background: var(--amber-soft); }
+.tool-card.ghost h3 { color: var(--ink); }
+.tool-card.ghost .go { color: var(--amber); }
+
+/* about */
+.about {
+  margin-top: 44px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.about div {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.about h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.about p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* footer */
+footer {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+footer a { margin-left: 14px; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+@media (max-width: 520px) {
+  .hero { padding: 40px 0 32px; }
+  .hero p { font-size: 16px; }
+  footer a:first-of-type { margin-left: 0; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e9efe9;
+    --ink-soft: #a4b3ac;
+    --paper: #101613;
+    --card: #161e1a;
+    --line: #26312c;
+    --accent: #5fcdb2;
+    --accent-soft: #17332b;
+    --amber: #e5ac57;
+    --amber-soft: #33270f;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 26px -16px rgba(0, 0, 0, 0.8);
+  }
+  body {
+    background:
+      radial-gradient(1100px 520px at 12% -10%, #16241f 0%, rgba(22, 36, 31, 0) 60%),
+      var(--paper);
+  }
+  .lang-toggle button[aria-pressed="true"] { background: var(--accent); color: #08110e; }
+}

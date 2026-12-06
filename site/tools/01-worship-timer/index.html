@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>예배 순서 타임테이블 · ministry-toolkit</title>
+<meta name="description" content="예배·행사 순서별 소요 시간으로 각 순서의 예상 시각과 전체 종료 시각을 계산하는 무료 웹 도구. 설치 없이 브라우저에서 바로 사용." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230f6b5c'/><text x='16' y='22' font-size='14' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'>⏱</text></svg>" />
+<style>
+  :root {
+    --ink: #14201c;
+    --ink-soft: #56645f;
+    --paper: #fbfaf7;
+    --card: #ffffff;
+    --line: #e4e0d6;
+    --line-strong: #d6d1c4;
+    --accent: #0f6b5c;
+    --accent-soft: #e6f2ee;
+    --amber: #b4741d;
+    --amber-soft: #fbf0dd;
+    --danger: #a44232;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(20, 32, 28, 0.05), 0 10px 26px -16px rgba(20, 32, 28, 0.25);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+      "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+  }
+  button, input { font: inherit; color: inherit; }
+  a { color: var(--accent); }
+
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 16px 80px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 0 4px;
+  }
+  .back { text-decoration: none; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+  .back:hover { color: var(--ink); }
+  .topbar .tag {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px;
+  }
+
+  h1 { font-size: clamp(24px, 4.6vw, 32px); line-height: 1.25; letter-spacing: -0.03em; margin: 18px 0 6px; }
+  .lede { margin: 0 0 22px; color: var(--ink-soft); font-size: 15px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .setup { padding: 18px; display: grid; gap: 14px; grid-template-columns: 2fr 1fr 1fr; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field label { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+  .field input {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px;
+    background: #fff; font-size: 16px;
+  }
+  .field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+
+  .summary {
+    margin: 14px 0 0; display: grid; grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--card);
+  }
+  .summary div { padding: 14px 16px; text-align: center; }
+  .summary div + div { border-left: 1px solid var(--line); }
+  .summary .k { font-size: 12px; font-weight: 600; color: var(--ink-soft); letter-spacing: 0.02em; }
+  .summary .v { font-size: clamp(20px, 4vw, 26px); font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .summary .v.end { color: var(--accent); }
+
+  .section-title {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    margin: 30px 0 10px;
+  }
+  .section-title h2 { font-size: 17px; margin: 0; letter-spacing: -0.02em; }
+  .section-title span { font-size: 12.5px; color: var(--ink-soft); }
+
+  table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .grid { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .grid thead th {
+    font-size: 12px; font-weight: 700; color: var(--ink-soft); text-align: left;
+    padding: 10px 10px; background: #f6f4ee; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  .grid td { padding: 8px 10px; border-bottom: 1px solid #efebe2; vertical-align: middle; }
+  .grid tr:last-child td { border-bottom: 0; }
+  .grid .num { width: 34px; color: var(--ink-soft); font-size: 13px; font-variant-numeric: tabular-nums; text-align: center; }
+  .grid .name { width: auto; }
+  .grid .name input {
+    width: 100%; border: 1px solid transparent; background: transparent; border-radius: 8px;
+    padding: 7px 8px; font-size: 15.5px; font-weight: 600;
+  }
+  .grid .name input:hover { border-color: var(--line); }
+  .grid .name input:focus-visible { outline: 2px solid var(--accent); border-color: transparent; background: #fff; }
+  .grid .mins { width: 96px; }
+  .grid .mins input {
+    width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px;
+    text-align: right; font-variant-numeric: tabular-nums; background: #fff; font-size: 15px;
+  }
+  .grid .mins input:focus-visible { outline: 2px solid var(--accent); border-color: transparent; }
+  .grid .t { width: 82px; font-variant-numeric: tabular-nums; font-size: 14.5px; color: var(--ink-soft); white-space: nowrap; }
+  .grid .t.end { color: var(--ink); font-weight: 700; }
+  .grid .act { width: 92px; text-align: right; white-space: nowrap; }
+  .icon-btn {
+    width: 28px; height: 28px; padding: 0; border: 1px solid var(--line); background: #fff;
+    border-radius: 8px; cursor: pointer; color: var(--ink-soft); font-size: 13px; line-height: 1;
+  }
+  .icon-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+  .icon-btn.del:hover { color: var(--danger); border-color: #e4c4bd; }
+  .icon-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .empty { padding: 26px 16px; text-align: center; color: var(--ink-soft); font-size: 14.5px; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 10px 15px; border-radius: 10px;
+    border: 1px solid var(--line-strong); background: #fff; cursor: pointer; font-size: 14.5px; font-weight: 600;
+    color: var(--ink);
+  }
+  .btn:hover { border-color: #c6c0b0; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #0c5a4d; border-color: #0c5a4d; }
+  .btn.quiet { background: transparent; border-color: transparent; color: var(--ink-soft); }
+  .btn.quiet:hover { background: #f1eee6; color: var(--ink); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .note { margin: 22px 0 0; font-size: 13px; color: var(--ink-soft); }
+  .note strong { color: var(--ink); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px);
+    background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease; z-index: 20;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  footer.page { margin-top: 34px; font-size: 13px; color: var(--ink-soft); }
+  footer.page a { text-decoration: none; }
+  footer.page a:hover { text-decoration: underline; }
+
+  @media (max-width: 620px) {
+    .setup { grid-template-columns: 1fr 1fr; }
+    .setup .field:first-child { grid-column: 1 / -1; }
+    .grid thead { display: none; }
+    .grid, .grid tbody, .grid tr, .grid td { display: block; width: 100%; }
+    .grid tr {
+      display: grid; grid-template-columns: 22px 1fr auto;
+      grid-template-areas: "num name mins" "time time act";
+      align-items: center; gap: 2px 8px; padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .grid tr:last-child { border-bottom: 0; }
+    .grid td { border: 0; padding: 0; width: auto; }
+    .grid .num { grid-area: num; align-self: center; }
+    .grid .name { grid-area: name; }
+    .grid .name input { padding: 4px 2px; }
+    .grid .mins { grid-area: mins; width: 84px; justify-self: end; }
+    .grid .mins input { padding: 4px 6px; }
+    .grid .act { grid-area: act; justify-self: end; padding-top: 2px; }
+    .grid .t.start { grid-area: time; padding: 2px 2px 0 2px; font-size: 13.5px; color: var(--ink); }
+    .grid .t.end { display: none; }
+    .grid .t.start::before { content: "시작 "; color: var(--ink-soft); font-size: 11.5px; }
+    .grid .t.start::after { content: "  –  종료 " attr(data-end); font-weight: 600; color: var(--ink); }
+  }
+
+  @media print {
+    body { background: #fff; font-size: 12pt; }
+    .lang-toggle, .topbar .tag, .actions, .icon-btn, .note, footer.page, .toast, .hint { display: none !important; }
+    .wrap { max-width: none; padding: 0; }
+    .card, .grid, .summary { box-shadow: none; }
+    .grid .name input, .grid .mins input { border: 0; padding: 0; background: transparent; }
+    .grid .act { display: none !important; }
+    h1 { font-size: 18pt; }
+    .summary .v { font-size: 16pt; }
+    .grid tr { break-inside: avoid; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e9efe9; --ink-soft: #a4b3ac; --paper: #101613; --card: #161e1a;
+      --line: #26312c; --line-strong: #33403a; --accent: #5fcdb2; --accent-soft: #17332b;
+      --amber: #e5ac57; --amber-soft: #33270f; --danger: #e08b7b;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 26px -16px rgba(0,0,0,.8);
+    }
+    .grid thead th { background: #1b2521; }
+    .grid td { border-bottom-color: #202a26; }
+    .field input, .grid .mins input, .icon-btn, .btn { background: #131a17; }
+    .btn.primary { background: var(--accent); color: #08110e; border-color: var(--accent); }
+    .btn.quiet:hover { background: #1c2622; }
+    .toast { background: #e9efe9; color: #101613; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="back" href="../../">← 도구 목록</a>
+    <span class="tag">Day 01</span>
+  </div>
+
+  <h1>예배 순서 타임테이블</h1>
+  <p class="lede">순서마다 걸리는 시간을 적으면, 시작 시각부터 계산해 각 순서의 예상 시각과 전체 종료 시각을 알려 줍니다. 표를 복사해 팀에 공유하세요.</p>
+
+  <div class="card setup">
+    <div class="field">
+      <label for="title">예배 · 행사 이름</label>
+      <input id="title" type="text" value="주일 예배" placeholder="예: 주일 2부 예배" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="date">날짜 <span style="font-weight:400">(선택)</span></label>
+      <input id="date" type="date" />
+    </div>
+    <div class="field">
+      <label for="start">시작 시각</label>
+      <input id="start" type="time" value="09:00" step="60" />
+    </div>
+  </div>
+
+  <div class="summary" aria-live="polite">
+    <div><div class="k">시작</div><div class="v" id="sum-start">09:00</div></div>
+    <div><div class="k">총 소요</div><div class="v" id="sum-total">63분</div></div>
+    <div><div class="k">종료</div><div class="v end" id="sum-end">10:03</div></div>
+  </div>
+
+  <div class="section-title">
+    <h2>순서</h2>
+    <span>소요 시간은 분 단위로 적어 주세요</span>
+  </div>
+
+  <div class="grid">
+    <table>
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th>순서</th>
+          <th style="text-align:right">소요(분)</th>
+          <th>시작</th>
+          <th>종료</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>순서가 없습니다. 아래 <strong>+ 순서 추가</strong>를 눌러 시작하세요.</div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn primary" id="add">+ 순서 추가</button>
+    <button type="button" class="btn" id="copy">표 복사</button>
+    <button type="button" class="btn" id="print">인쇄 / PDF</button>
+    <button type="button" class="btn quiet" id="template">기본 순서로 되돌리기</button>
+    <button type="button" class="btn quiet" id="clear">모두 지우기</button>
+  </div>
+
+  <p class="note"><strong>입력한 내용은 이 브라우저에만 저장됩니다.</strong> 서버로 전송되지 않으며, 같은 기기에서 다시 열면 이어서 쓸 수 있습니다.</p>
+
+  <footer class="page">
+    <a href="../../">ministry-toolkit</a> · MIT License · <a href="https://github.com/joongsinpark/ministry-toolkit/issues" rel="noopener">오류 신고</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="core">
+/* CORE:START */
+/**
+ * "HH:MM" -> minutes since midnight. Returns null when invalid.
+ */
+function parseTime(value) {
+  if (typeof value !== "string") return null;
+  var m = value.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  var h = Number(m[1]);
+  var min = Number(m[2]);
+  if (h > 23 || min > 59) return null;
+  return h * 60 + min;
+}
+
+/**
+ * Minutes since midnight -> "HH:MM" (wraps past midnight).
+ */
+function formatTime(totalMinutes) {
+  var m = Math.round(Number(totalMinutes) || 0) % 1440;
+  if (m < 0) m += 1440;
+  var h = Math.floor(m / 60);
+  var mm = m % 60;
+  return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm;
+}
+
+/**
+ * Clamp a duration to a sane 0..600 minutes.
+ */
+function normalizeMinutes(value) {
+  var n = Number(value);
+  if (!isFinite(n) || n < 0) return 0;
+  if (n > 600) return 600;
+  return Math.round(n);
+}
+
+/**
+ * Lay the items out on a timeline from startMinutes.
+ * @param {Array<{name:string, minutes:number}>} items
+ * @param {number} startMinutes
+ * @returns {{rows:Array, totalMinutes:number, start:number, end:number, nextDay:boolean}}
+ */
+function computeSchedule(items, startMinutes) {
+  var start = isFinite(startMinutes) ? Math.round(Number(startMinutes)) : 0;
+  var cursor = start;
+  var total = 0;
+  var list = Array.isArray(items) ? items : [];
+  var rows = list.map(function (item, i) {
+    var minutes = normalizeMinutes(item && item.minutes);
+    var row = {
+      index: i + 1,
+      name: item && item.name ? String(item.name) : "",
+      minutes: minutes,
+      start: cursor,
+      end: cursor + minutes
+    };
+    cursor += minutes;
+    total += minutes;
+    return row;
+  });
+  return {
+    rows: rows,
+    totalMinutes: total,
+    start: start,
+    end: start + total,
+    nextDay: start + total >= 1440
+  };
+}
+
+/**
+ * Human-readable text for sharing (messengers, SMS, notes).
+ */
+function buildShareText(schedule, opts) {
+  opts = opts || {};
+  var lines = [];
+  var title = opts.title ? String(opts.title) : "예배 순서";
+  var meta = [];
+  if (opts.date) meta.push(String(opts.date));
+  meta.push("시작 " + formatTime(schedule.start));
+  meta.push("총 " + schedule.totalMinutes + "분");
+  meta.push("종료 " + formatTime(schedule.end) + (schedule.nextDay ? " (다음 날)" : ""));
+  lines.push("[" + title + "]");
+  lines.push(meta.join(" · "));
+  lines.push("");
+  schedule.rows.forEach(function (row) {
+    if (!row.name && row.minutes === 0) return;
+    lines.push(
+      row.index + ". " + (row.name || "(이름 없음)") + "  " +
+      formatTime(row.start) + "–" + formatTime(row.end) + " (" + row.minutes + "분)"
+    );
+  });
+  lines.push("");
+  lines.push("총 " + schedule.totalMinutes + "분 · 종료 " + formatTime(schedule.end) + (schedule.nextDay ? " (다음 날)" : ""));
+  return lines.join("\n");
+}
+/* CORE:END */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { parseTime: parseTime, formatTime: formatTime, normalizeMinutes: normalizeMinutes, computeSchedule: computeSchedule, buildShareText: buildShareText };
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "ministry-toolkit.worship-timer.v1";
+  var DEFAULT_ITEMS = [
+    { name: "예배로 부름", minutes: 3 },
+    { name: "찬양", minutes: 15 },
+    { name: "기도", minutes: 3 },
+    { name: "성경봉독", minutes: 5 },
+    { name: "설교", minutes: 25 },
+    { name: "봉헌", minutes: 5 },
+    { name: "광고", minutes: 5 },
+    { name: "축도", minutes: 2 }
+  ];
+
+  var state = { title: "주일 예배", date: "", start: "09:00", items: [] };
+  var seq = 1;
+
+  var el = {
+    title: document.getElementById("title"),
+    date: document.getElementById("date"),
+    start: document.getElementById("start"),
+    rows: document.getElementById("rows"),
+    empty: document.getElementById("empty"),
+    sumStart: document.getElementById("sum-start"),
+    sumTotal: document.getElementById("sum-total"),
+    sumEnd: document.getElementById("sum-end"),
+    toast: document.getElementById("toast")
+  };
+
+  function newItem(name, minutes) {
+    return { id: "i" + seq++, name: name, minutes: minutes };
+  }
+
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    if (raw) {
+      try {
+        var data = JSON.parse(raw);
+        if (data && Array.isArray(data.items)) {
+          state.title = typeof data.title === "string" ? data.title : state.title;
+          state.date = typeof data.date === "string" ? data.date : "";
+          state.start = parseTime(data.start) !== null ? data.start : "09:00";
+          state.items = data.items.map(function (it) {
+            return newItem(it && typeof it.name === "string" ? it.name : "", normalizeMinutes(it && it.minutes));
+          });
+          if (!state.items.length) state.items = [];
+          return;
+        }
+      } catch (e) {}
+    }
+    state.items = DEFAULT_ITEMS.map(function (it) { return newItem(it.name, it.minutes); });
+  }
+
+  var saveTimer = null;
+  function save() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          title: state.title,
+          date: state.date,
+          start: state.start,
+          items: state.items.map(function (it) { return { name: it.name, minutes: it.minutes }; })
+        }));
+      } catch (e) {}
+    }, 200);
+  }
+
+  function currentSchedule() {
+    var startMin = parseTime(state.start);
+    return computeSchedule(state.items, startMin === null ? 0 : startMin);
+  }
+
+  function rowHtml(item, row, total) {
+    return '' +
+      '<tr data-id="' + item.id + '">' +
+        '<td class="num">' + row.index + '</td>' +
+        '<td class="name"><input class="name-input" type="text" value="' + escapeAttr(item.name) +
+          '" placeholder="순서 이름" aria-label="' + row.index + '번째 순서 이름" /></td>' +
+        '<td class="mins"><input class="mins-input" type="number" inputmode="numeric" min="0" max="600" step="1" value="' +
+          item.minutes + '" aria-label="' + row.index + '번째 순서 소요 시간(분)" /></td>' +
+        '<td class="t start" data-end="' + formatTime(row.end) + '">' + formatTime(row.start) + '</td>' +
+        '<td class="t end">' + formatTime(row.end) + '</td>' +
+        '<td class="act">' +
+          '<button type="button" class="icon-btn up" title="위로" aria-label="위로 이동"' + (row.index === 1 ? " disabled" : "") + '>↑</button>' +
+          '<button type="button" class="icon-btn down" title="아래로" aria-label="아래로 이동"' + (row.index === total ? " disabled" : "") + '>↓</button>' +
+          '<button type="button" class="icon-btn del" title="삭제" aria-label="삭제">✕</button>' +
+        '</td>' +
+      '</tr>';
+  }
+
+  function escapeAttr(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function render() {
+    var schedule = currentSchedule();
+    var html = "";
+    state.items.forEach(function (item, i) {
+      html += rowHtml(item, schedule.rows[i], state.items.length);
+    });
+    el.rows.innerHTML = html;
+    el.empty.hidden = state.items.length > 0;
+    paint(schedule);
+  }
+
+  function paint(schedule) {
+    schedule = schedule || currentSchedule();
+    el.sumStart.textContent = formatTime(schedule.start);
+    el.sumTotal.textContent = schedule.totalMinutes + "분";
+    el.sumEnd.textContent = formatTime(schedule.end) + (schedule.nextDay ? " +1" : "");
+
+    var rows = el.rows.querySelectorAll("tr");
+    schedule.rows.forEach(function (row, i) {
+      var tr = rows[i];
+      if (!tr) return;
+      var startCell = tr.querySelector(".t.start");
+      var endCell = tr.querySelector(".t.end");
+      startCell.textContent = formatTime(row.start);
+      startCell.setAttribute("data-end", formatTime(row.end));
+      endCell.textContent = formatTime(row.end);
+      var num = tr.querySelector(".num");
+      if (num) num.textContent = row.index;
+    });
+  }
+
+  function recalcAndSave() {
+    paint();
+    save();
+  }
+
+  // ---- events on rows (delegated) ----
+  el.rows.addEventListener("input", function (ev) {
+    var input = ev.target;
+    var tr = input.closest("tr");
+    if (!tr) return;
+    var item = state.items.find(function (it) { return it.id === tr.getAttribute("data-id"); });
+    if (!item) return;
+
+    if (input.classList.contains("name-input")) {
+      item.name = input.value;
+    } else if (input.classList.contains("mins-input")) {
+      var v = input.value.trim();
+      if (v === "") { item.minutes = 0; }
+      else {
+        var n = normalizeMinutes(v);
+        if (n !== Number(v)) input.value = n;
+        item.minutes = n;
+      }
+    }
+    recalcAndSave();
+  });
+
+  el.rows.addEventListener("click", function (ev) {
+    var btn = ev.target.closest("button");
+    if (!btn) return;
+    var tr = btn.closest("tr");
+    if (!tr) return;
+    var id = tr.getAttribute("data-id");
+    var idx = state.items.findIndex(function (it) { return it.id === id; });
+    if (idx < 0) return;
+
+    if (btn.classList.contains("del")) {
+      state.items.splice(idx, 1);
+      render();
+      save();
+    } else if (btn.classList.contains("up") && idx > 0) {
+      var tmp = state.items[idx - 1];
+      state.items[idx - 1] = state.items[idx];
+      state.items[idx] = tmp;
+      render();
+      save();
+    } else if (btn.classList.contains("down") && idx < state.items.length - 1) {
+      var tmp2 = state.items[idx + 1];
+      state.items[idx + 1] = state.items[idx];
+      state.items[idx] = tmp2;
+      render();
+      save();
+    }
+  });
+
+  // ---- header fields ----
+  el.title.addEventListener("input", function () {
+    state.title = el.title.value;
+    save();
+  });
+  el.date.addEventListener("input", function () {
+    state.date = el.date.value;
+    save();
+  });
+  el.start.addEventListener("input", function () {
+    if (parseTime(el.start.value) !== null) {
+      state.start = el.start.value;
+      recalcAndSave();
+    }
+  });
+
+  // ---- action buttons ----
+  document.getElementById("add").addEventListener("click", function () {
+    var item = newItem("", 5);
+    state.items.push(item);
+    render();
+    save();
+    var inputs = el.rows.querySelectorAll('tr[data-id="' + item.id + '"] .name-input');
+    if (inputs[0]) { inputs[0].focus(); inputs[0].select(); }
+  });
+
+  document.getElementById("template").addEventListener("click", function () {
+    if (state.items.length && !confirm("지금 순서를 기본 순서로 바꿀까요? (되돌릴 수 없습니다)")) return;
+    state.items = DEFAULT_ITEMS.map(function (it) { return newItem(it.name, it.minutes); });
+    render();
+    save();
+    showToast("기본 순서를 불러왔습니다");
+  });
+
+  document.getElementById("clear").addEventListener("click", function () {
+    if (!state.items.length) return;
+    if (!confirm("모든 순서를 지울까요?")) return;
+    state.items = [];
+    render();
+    save();
+    showToast("모두 지웠습니다");
+  });
+
+  document.getElementById("print").addEventListener("click", function () {
+    window.print();
+  });
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = buildShareText(currentSchedule(), { title: state.title, date: state.date });
+    copyText(text).then(function (ok) {
+      showToast(ok ? "표를 복사했습니다" : "복사에 실패했습니다. 표를 직접 선택해 주세요");
+    });
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () {
+        return legacyCopy(text);
+      });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove("show"); }, 2200);
+  }
+
+  // ---- boot ----
+  load();
+  el.title.value = state.title;
+  el.date.value = state.date;
+  el.start.value = state.start;
+  render();
+})();
+</script>
+</body>
+</html>
