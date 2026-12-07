@@ -15,6 +15,7 @@ Small, install-free web tools for church ministry & pastors — one tool a day.
 | Day | 도구 | 설명 | 링크 |
 | --- | --- | --- | --- |
 | 01 | **예배 순서 타임테이블** | 각 순서의 소요 시간을 넣으면 시작 시각 기준 예상 시각과 전체 종료 시각을 계산하고, 표를 복사해 팀과 공유 | [열기](docs/tools/01-worship-timer/index.html) |
+| 02 | **성경·찬양 슬라이드 분할기** | 가사·성경 본문을 16:9 예배 화면에 맞춰 슬라이드로 나누고, 배경 테마와 글자 크기를 골라 복사·TXT로 내보내기 | [열기](https://joongsinpark.github.io/ministry-toolkit/tools/02-slide-splitter/) |
 
 > 목록은 매일 하나씩 늘어납니다. 새 도구는 `docs/tools/NN-tool-name/`에 추가되고 위 표와 [포털 페이지](docs/index.html)에 함께 등록됩니다.
 
@@ -28,6 +29,16 @@ Small, install-free web tools for church ministry & pastors — one tool a day.
 - 브라우저에 자동 저장되어, 창을 닫아도 다음에 그대로 이어서 사용
 - 휴대폰·인쇄 모두 대응
 
+### Day 02 · 성경·찬양 슬라이드 분할기 (Bible & Hymn Slide Splitter)
+
+주보에 실을 가사와 본문을 예배 화면용 슬라이드로 미리 나눠 두고 싶을 때 쓰는 도구입니다.
+
+- **찬양 가사 모드** — 빈 줄로 나눈 절·후렴 경계를 먼저 지키고, 화면당 줄 수(1~4줄)에 맞춰 자동 분할
+- **성경 본문 모드** — `1`, `1.`, `1절`, `창 1:1` 같은 절 번호를 인식해 절마다 새 화면으로 나누고, 긴 절은 문장·절 경계에서 다음 화면으로 이어서 표시
+- **16:9 실시간 미리보기** — 어두운 네이비·블랙·화이트 배경, 글자 크기 조절, 한 장씩 넘기기와 전체 그리드 보기
+- **복사·내보내기** — 구분자(빈 줄 / `---`)를 골라 전체 복사, 슬라이드 한 장만 클릭 복사, `.txt` 다운로드
+- 입력값·설정 자동 저장, 한국어 / 영어 UI 전환
+
 ## 저장소 구조
 
 ```
@@ -39,7 +50,8 @@ ministry-toolkit/
 │   ├── index.html                       # 도구 포털 (한국어/English)
 │   ├── assets/style.css
 │   └── tools/
-│       └── 01-worship-timer/index.html  # Day 1 도구
+│       ├── 01-worship-timer/index.html  # Day 1 도구
+│       └── 02-slide-splitter/index.html # Day 2 도구
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md

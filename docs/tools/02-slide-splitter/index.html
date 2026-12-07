@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>성경·찬양 슬라이드 분할기 · ministry-toolkit</title>
+<meta name="description" content="찬양 가사나 성경 본문을 붙여 넣으면 16:9 프로젝터 화면에 맞춰 슬라이드로 나눠 주는 무료 웹 도구. 결과를 복사해 파워포인트·프로프리젠터·키노트에 바로 붙여 넣으세요." />
+<meta property="og:title" content="성경·찬양 슬라이드 분할기 · ministry-toolkit" />
+<meta property="og:description" content="가사·성경 본문을 16:9 예배 화면 슬라이드로 자동 분할. 설치 없이 브라우저에서." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230f6b5c'/><text x='16' y='22' font-size='15' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'>▦</text></svg>" />
+<style>
+  :root {
+    --ink: #14201c;
+    --ink-soft: #56645f;
+    --paper: #fbfaf7;
+    --card: #ffffff;
+    --line: #e4e0d6;
+    --line-strong: #d6d1c4;
+    --accent: #0f6b5c;
+    --accent-soft: #e6f2ee;
+    --amber: #b4741d;
+    --amber-soft: #fbf0dd;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(20, 32, 28, 0.05), 0 10px 26px -16px rgba(20, 32, 28, 0.25);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 420px at 10% -8%, #eef4f0 0%, rgba(238, 244, 240, 0) 60%),
+      var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+      "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--accent); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 80px; }
+
+  /* top bar */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 4px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .back { text-decoration: none; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+  .back:hover { color: var(--ink); }
+  .tag {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px;
+  }
+  .lang-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--card); padding: 3px; gap: 2px; }
+  .lang-toggle button {
+    border: 0; background: transparent; color: var(--ink-soft); font-size: 12.5px; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .lang-toggle button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  /* head */
+  .head { padding: 10px 0 18px; }
+  h1 { font-size: clamp(23px, 4.4vw, 31px); line-height: 1.25; letter-spacing: -0.03em; margin: 0 0 8px; }
+  .lede { margin: 0; color: var(--ink-soft); font-size: 15px; max-width: 760px; }
+
+  /* layout */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 16px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+  /* editor */
+  .editor { padding: 16px; display: grid; gap: 13px; }
+  .seg {
+    display: inline-flex; background: #f3f1ea; border: 1px solid var(--line);
+    border-radius: 999px; padding: 3px; gap: 2px;
+  }
+  .seg button {
+    border: 0; background: transparent; color: var(--ink-soft); font-size: 13.5px; font-weight: 600;
+    padding: 6px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 32, 28, 0.12); }
+  .seg.small button { font-size: 12.5px; padding: 5px 11px; }
+
+  #input {
+    width: 100%; min-height: 230px; resize: vertical; border: 1px solid var(--line-strong);
+    border-radius: 10px; padding: 12px 14px; background: #fff; font-size: 15px; line-height: 1.72;
+  }
+  #input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+
+  .sample-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .sample-row .grow { flex: 1; }
+  .mini-btn {
+    border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px;
+    font-size: 12.5px; font-weight: 600; color: var(--ink-soft); cursor: pointer; white-space: nowrap;
+  }
+  .mini-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+  .mini-btn:disabled { opacity: 0.45; cursor: default; }
+  .mini-btn:focus-visible, .seg button:focus-visible, .chips button:focus-visible, .themes button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+
+  .controls { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .control { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 14px; }
+  .control > .k { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+  .control .inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .unit { font-size: 12.5px; color: var(--ink-soft); }
+
+  .chips { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; width: max-content; }
+  .chips button {
+    border: 0; border-right: 1px solid var(--line); background: transparent; padding: 5px 15px;
+    font-size: 14px; font-weight: 600; color: var(--ink-soft); cursor: pointer;
+  }
+  .chips button:last-child { border-right: 0; }
+  .chips button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+  input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
+  .num-in {
+    width: 62px; padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 8px;
+    background: #fff; font-size: 14px; text-align: right; font-variant-numeric: tabular-nums;
+  }
+  .num-in:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .num-in:disabled { opacity: 0.45; }
+
+  .themes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .themes button {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong);
+    background: transparent; border-radius: 999px; padding: 3px 10px 3px 3px; font-size: 12.5px;
+    font-weight: 600; color: var(--ink-soft); cursor: pointer;
+  }
+  .themes button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+  .sw { width: 17px; height: 17px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.18); flex: none; }
+  .sw.navy { background: linear-gradient(160deg, #1a3358, #050a14); }
+  .sw.black { background: #000; }
+  .sw.white { background: #fff; }
+
+  /* preview */
+  .preview { padding: 14px; display: grid; gap: 10px; position: sticky; top: 14px; }
+  .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .count { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+  .stage {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--line); cursor: copy; transition: background 0.2s ease;
+  }
+  .stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .stage-inner {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 0;
+  }
+  .slide-text { font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+  .slide-text .line { white-space: nowrap; }
+  .slide-text .vnum { font-size: 0.48em; font-weight: 700; vertical-align: 0.62em; margin-right: 0.45em; opacity: 0.7; }
+  .stage .empty-msg { font-size: 13.5px; font-weight: 500; opacity: 0.62; padding: 0 34px; line-height: 1.5; }
+
+  .stage[data-theme="navy"], .mini-stage[data-theme="navy"] {
+    background: radial-gradient(120% 115% at 50% -10%, #1c3a63 0%, #0c1c33 46%, #050a14 100%);
+    color: #f6f8ff;
+  }
+  .stage[data-theme="black"], .mini-stage[data-theme="black"] { background: #000; color: #fff; }
+  .stage[data-theme="white"], .mini-stage[data-theme="white"] { background: #fff; color: #12181d; }
+  .stage[data-theme="navy"] .slide-text, .stage[data-theme="black"] .slide-text,
+  .mini-stage[data-theme="navy"] .slide-text, .mini-stage[data-theme="black"] .slide-text {
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+  }
+
+  .nav {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px;
+    border-radius: 50%; border: 0; display: grid; place-items: center; font-size: 18px; line-height: 1;
+    cursor: pointer; background: rgba(255, 255, 255, 0.16); color: inherit; opacity: 0.85;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .nav:hover { opacity: 1; }
+  .nav:disabled { opacity: 0.22; cursor: default; }
+  .nav.prev { left: 8px; }
+  .nav.next { right: 8px; }
+  .stage[data-theme="white"] .nav { background: rgba(0, 0, 0, 0.07); color: #12181d; }
+
+  .stage-count {
+    position: absolute; right: 8px; bottom: 8px; font-size: 11.5px; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.16);
+    color: inherit; letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
+  }
+  .stage[data-theme="white"] .stage-count { background: rgba(0, 0, 0, 0.07); }
+
+  .below-stage { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .hint { font-size: 12px; color: var(--ink-soft); }
+
+  /* grid view */
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px;
+    max-height: min(62vh, 540px); overflow: auto; padding-right: 2px;
+  }
+  .mini {
+    position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--line); cursor: copy; background: #000; padding: 0;
+  }
+  .mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mini-stage { position: absolute; left: 0; top: 0; width: 640px; height: 360px; transform-origin: 0 0; }
+  .mini-inner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .mini-num {
+    position: absolute; left: 5px; top: 5px; font-size: 10px; font-weight: 700; line-height: 1;
+    padding: 3px 5px; border-radius: 999px; background: rgba(0, 0, 0, 0.5); color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .grid-empty { grid-column: 1 / -1; margin: 0; padding: 26px 12px; text-align: center; color: var(--ink-soft); font-size: 13.5px; }
+
+  /* export */
+  .export { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .export .k { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+  .export select {
+    padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; font-size: 13.5px;
+  }
+  .export select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .spacer { flex: 1; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px;
+    border: 1px solid var(--line-strong); background: #fff; cursor: pointer; font-size: 14px; font-weight: 600;
+    color: var(--ink); white-space: nowrap;
+  }
+  .btn:hover { border-color: #c6c0b0; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #0c5a4d; border-color: #0c5a4d; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .note { margin: 18px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink-soft); }
+  .note strong { color: var(--ink); font-weight: 600; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px);
+    background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease; z-index: 20; max-width: calc(100% - 32px);
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  footer.page { margin-top: 30px; font-size: 13px; color: var(--ink-soft); }
+  footer.page a { text-decoration: none; }
+  footer.page a:hover { text-decoration: underline; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .preview { position: static; }
+  }
+  @media (max-width: 520px) {
+    .control { grid-template-columns: 1fr; gap: 5px; }
+    .editor { padding: 14px; }
+    .chips { width: 100%; }
+    .chips button { flex: 1; padding: 6px 0; }
+    .export .btn { flex: 1; justify-content: center; }
+    .spacer { display: none; }
+    .head { padding-top: 6px; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e9efe9; --ink-soft: #a4b3ac; --paper: #101613; --card: #161e1a;
+      --line: #26312c; --line-strong: #33403a; --accent: #5fcdb2; --accent-soft: #17332b;
+      --amber: #e5ac57; --amber-soft: #33270f;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 26px -16px rgba(0, 0, 0, 0.8);
+    }
+    body {
+      background:
+        radial-gradient(900px 420px at 10% -8%, #16241f 0%, rgba(22, 36, 31, 0) 60%),
+        var(--paper);
+    }
+    .lang-toggle button[aria-pressed="true"] { background: var(--accent); color: #08110e; }
+    .seg { background: #131a17; }
+    .seg button[aria-pressed="true"] { background: #1f2a25; color: var(--ink); }
+    #input, .num-in, .export select, .btn, .mini-btn { background: #131a17; }
+    .btn.primary { background: var(--accent); color: #08110e; border-color: var(--accent); }
+    .btn.primary:hover { background: #7fdcC3; }
+    .mini-btn:hover { color: var(--ink); }
+    .toast { background: #e9efe9; color: #101613; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="back" href="../../" data-ko="← 도구 목록" data-en="← All tools">← 도구 목록</a>
+    <div class="topbar-right">
+      <span class="tag">Day 02</span>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="ko" aria-pressed="true">한국어</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="head">
+    <h1 data-ko="성경·찬양 슬라이드 분할기" data-en="Bible &amp; Hymn Slide Splitter">성경·찬양 슬라이드 분할기</h1>
+    <p class="lede"
+       data-ko="가사나 성경 본문을 붙여 넣으면 16:9 예배 화면에 맞춰 슬라이드로 나눠 줍니다. 결과를 복사해 파워포인트·프로프리젠터·키노트에 그대로 붙여 넣으세요."
+       data-en="Paste hymn lyrics or a Bible passage and get slides that fit a 16:9 worship screen. Copy the result straight into PowerPoint, ProPresenter or Keynote.">가사나 성경 본문을 붙여 넣으면 16:9 예배 화면에 맞춰 슬라이드로 나눠 줍니다. 결과를 복사해 파워포인트·프로프리젠터·키노트에 그대로 붙여 넣으세요.</p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ───────────── 입력 ───────────── -->
+    <section class="card editor" aria-labelledby="editor-title">
+      <h2 id="editor-title" class="sr-only" data-ko="입력" data-en="Input">입력</h2>
+
+      <div class="seg" role="tablist" aria-label="Mode">
+        <button type="button" data-mode="hymn" aria-pressed="true" data-ko="찬양 가사" data-en="Hymn lyrics">찬양 가사</button>
+        <button type="button" data-mode="bible" aria-pressed="false" data-ko="성경 본문" data-en="Bible passage">성경 본문</button>
+      </div>
+
+      <label class="sr-only" for="input" data-ko="가사 또는 본문" data-en="Lyrics or passage">가사 또는 본문</label>
+      <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+
+      <div class="sample-row">
+        <button type="button" class="mini-btn" id="sample-hymn" data-ko="찬양 예시" data-en="Hymn sample">찬양 예시</button>
+        <button type="button" class="mini-btn" id="sample-bible" data-ko="성경 예시" data-en="Bible sample">성경 예시</button>
+        <span class="grow"></span>
+        <button type="button" class="mini-btn" id="clear" data-ko="지우기" data-en="Clear">지우기</button>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <span class="k" data-ko="화면당 줄 수" data-en="Lines per slide">화면당 줄 수</span>
+          <div class="chips" id="lines-chips" role="group" aria-label="Lines per slide" data-ko-aria="화면당 줄 수" data-en-aria="Lines per slide">
+            <button type="button" data-lines="1">1</button>
+            <button type="button" data-lines="2">2</button>
+            <button type="button" data-lines="3">3</button>
+            <button type="button" data-lines="4">4</button>
+          </div>
+        </div>
+
+        <div class="control">
+          <span class="k" data-ko="긴 줄 자동 나눔" data-en="Wrap long lines">긴 줄 자동 나눔</span>
+          <div class="inline">
+            <input type="checkbox" id="wrap" checked aria-label="Wrap long lines" />
+            <input type="number" class="num-in" id="maxchars" min="4" max="60" step="1" inputmode="numeric" value="22" aria-label="Max characters per line" />
+            <span class="unit" data-ko="자" data-en="chars">자</span>
+          </div>
+        </div>
+
+        <div class="control" id="nums-row">
+          <span class="k" data-ko="절 번호" data-en="Verse numbers">절 번호</span>
+          <label class="inline" style="gap:6px; cursor:pointer;">
+            <input type="checkbox" id="nums" checked />
+            <span class="unit" style="font-size:13px" data-ko="화면에 표시" data-en="Show on slides">화면에 표시</span>
+          </label>
+        </div>
+
+        <div class="control">
+          <span class="k" data-ko="배경" data-en="Background">배경</span>
+          <div class="themes" id="themes" role="group" aria-label="Background theme">
+            <button type="button" data-theme="navy" aria-pressed="true"><span class="sw navy"></span><span data-ko="네이비" data-en="Navy">네이비</span></button>
+            <button type="button" data-theme="black" aria-pressed="false"><span class="sw black"></span><span data-ko="블랙" data-en="Black">블랙</span></button>
+            <button type="button" data-theme="white" aria-pressed="false"><span class="sw white"></span><span data-ko="화이트" data-en="White">화이트</span></button>
+          </div>
+        </div>
+
+        <div class="control">
+          <span class="k" data-ko="글자 크기" data-en="Text size">글자 크기</span>
+          <input type="range" id="size" min="60" max="140" step="5" value="100" aria-label="Text size" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── 미리보기 ───────────── -->
+    <section class="card preview" aria-labelledby="preview-title">
+      <h2 id="preview-title" class="sr-only" data-ko="미리보기" data-en="Preview">미리보기</h2>
+
+      <div class="preview-head">
+        <div class="seg small" id="view-seg" role="tablist" aria-label="View">
+          <button type="button" data-view="stage" aria-pressed="true" data-ko="한 장씩" data-en="One by one">한 장씩</button>
+          <button type="button" data-view="grid" aria-pressed="false" data-ko="전체 보기" data-en="All slides">전체 보기</button>
+        </div>
+        <span class="count" id="count">0장</span>
+      </div>
+
+      <div id="stage-view">
+        <div class="stage" id="stage" data-theme="navy" tabindex="0" role="button"
+             aria-label="Current slide — click to copy">
+          <div class="stage-inner"><div class="slide-text" id="stage-text"></div></div>
+          <button type="button" class="nav prev" id="prev" aria-label="Previous slide">‹</button>
+          <button type="button" class="nav next" id="next" aria-label="Next slide">›</button>
+          <span class="stage-count" id="stage-count" aria-live="polite">0 / 0</span>
+        </div>
+        <div class="below-stage">
+          <span class="hint" data-ko="슬라이드를 누르면 그 장만 복사됩니다" data-en="Click a slide to copy just that slide">슬라이드를 누르면 그 장만 복사됩니다</span>
+          <button type="button" class="mini-btn" id="copy-slide" data-ko="이 장 복사" data-en="Copy this slide">이 장 복사</button>
+        </div>
+      </div>
+
+      <div id="grid-view" hidden>
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <div class="export">
+        <label class="k" for="sep" data-ko="구분자" data-en="Separator">구분자</label>
+        <select id="sep">
+          <option value="blank" data-ko="빈 줄" data-en="Blank line">빈 줄</option>
+          <option value="rule" data-ko="---" data-en="---">---</option>
+        </select>
+        <span class="spacer"></span>
+        <button type="button" class="btn primary" id="copy-all" data-ko="전체 복사" data-en="Copy all">전체 복사</button>
+        <button type="button" class="btn" id="download" data-ko="TXT 다운로드" data-en="Download .txt">TXT 다운로드</button>
+      </div>
+    </section>
+  </div>
+
+  <p class="note">
+    <strong data-ko="입력한 내용과 설정은 이 브라우저에만 저장됩니다." data-en="Everything you type and every setting stays in this browser.">입력한 내용과 설정은 이 브라우저에만 저장됩니다.</strong>
+    <span data-ko=" 서버로 전송되지 않으며, 같은 기기에서 다시 열면 이어서 쓸 수 있습니다." data-en=" Nothing is sent to a server, and the same device picks up where you left off."> 서버로 전송되지 않으며, 같은 기기에서 다시 열면 이어서 쓸 수 있습니다.</span>
+    <br />
+    <span data-ko="성경 예시 본문: 개역개정 창세기 1:1–5 (대한성서공회) · 찬양 예시는 직접 작성한 예시 가사입니다."
+          data-en="Sample passage: Genesis 1:1–5, Korean Revised Version (Korean Bible Society). Sample lyrics are written for this demo.">성경 예시 본문: 개역개정 창세기 1:1–5 (대한성서공회) · 찬양 예시는 직접 작성한 예시 가사입니다.</span>
+  </p>
+
+  <footer class="page">
+    <a href="../../">ministry-toolkit</a> · MIT License ·
+    <a href="https://github.com/joongsinpark/ministry-toolkit/issues" rel="noopener" data-ko="오류 신고" data-en="Report an issue">오류 신고</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="core">
+/* CORE:START */
+/**
+ * Normalise pasted text: unify newlines, trim trailing spaces, cap blank runs.
+ */
+function normalizeText(text) {
+  return String(text == null ? "" : text)
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\u00a0/g, " ")
+    .replace(/[ \t]+$/gm, "")
+    .replace(/\n{3,}/g, "\n\n");
+}
+
+function clampInt(value, min, max, fallback) {
+  const n = Math.round(Number(value));
+  if (!isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+/**
+ * Wrap one logical line into lines of at most maxChars characters.
+ * Breaks at spaces when possible, hard-cuts otherwise. maxChars 0 = no wrap.
+ */
+function wrapLine(line, maxChars) {
+  const text = String(line == null ? "" : line).trim();
+  if (!maxChars || maxChars < 2) return [text];
+  const words = text.split(/\s+/).filter(Boolean);
+  if (!words.length) return [""];
+  const out = [];
+  let cur = "";
+  words.forEach(function (word) {
+    let w = word;
+    while (w.length > maxChars) {
+      if (cur) { out.push(cur); cur = ""; }
+      out.push(w.slice(0, maxChars));
+      w = w.slice(maxChars);
+    }
+    if (!cur) cur = w;
+    else if ((cur + " " + w).length <= maxChars) cur += " " + w;
+    else { out.push(cur); cur = w; }
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+
+/**
+ * Split prose into sentences (period/question/exclamation followed by a space).
+ */
+function splitSentences(text) {
+  const src = String(text == null ? "" : text);
+  const enders = ".!?。？！";
+  const out = [];
+  let buf = "";
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    buf += ch;
+    if (enders.indexOf(ch) >= 0) {
+      const next = src[i + 1];
+      if (next === undefined || /\s/.test(next)) {
+        out.push(buf.trim());
+        buf = "";
+      }
+    }
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out.filter(Boolean);
+}
+
+/*
+ * Korean scripture is usually written without periods, so a clause break is
+ * also looked for at common connective / final verb endings (…하고, …하며,
+ * …하시니라). Breaks only ever fall on a space, never inside a word.
+ */
+const KO_BREAK_ENDINGS = [
+  "니라", "느니라", "더라", "리라", "이다", "한다", "된다", "있다", "없다", "같다",
+  "니다", "하니", "되니", "시니", "나니", "오니", "하며", "으며", "하고", "되고", "시고", "이고",
+  "지만", "는데", "므로", "까", "며", "고", "다", "요", "네", "지", "서", "면"
+];
+
+function endsClause(word) {
+  const w = String(word).replace(/[.,!?;:、。？！·"'”’)\]]+$/, "");
+  if (w.length < 2 || /[0-9]$/.test(w)) return false;
+  return KO_BREAK_ENDINGS.some(function (ending) { return w.slice(-ending.length) === ending; });
+}
+
+/**
+ * Split a sentence into phrase units at punctuation and Korean clause endings.
+ */
+function splitPhrases(text) {
+  const words = String(text == null ? "" : text).trim().split(/\s+/).filter(Boolean);
+  const out = [];
+  let cur = "";
+  words.forEach(function (word, i) {
+    cur = cur ? cur + " " + word : word;
+    if (i === words.length - 1) return;
+    // Never leave a stub like "하시니" alone: a break needs a few characters behind it.
+    if (cur.length < 6) return;
+    if (/[.,!?;:、。？！]$/.test(word) || endsClause(word)) {
+      out.push(cur);
+      cur = "";
+    }
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+
+/**
+ * Split lines into the smallest number of chunks of at most maxLines,
+ * spread evenly so no slide gets a lonely last line (5 lines / 4 -> 3 + 2).
+ */
+function chunkBalanced(lines, maxLines) {
+  const n = lines.length;
+  if (!n) return [];
+  const count = Math.ceil(n / maxLines);
+  const base = Math.floor(n / count);
+  const rest = n % count;
+  const out = [];
+  let at = 0;
+  for (let k = 0; k < count; k++) {
+    const size = base + (k < rest ? 1 : 0);
+    out.push(lines.slice(at, at + size));
+    at += size;
+  }
+  return out;
+}
+
+/**
+ * Hymn lyrics: blank lines (stanzas / chorus) are the first break,
+ * then each block is split into slides of at most maxLines lines.
+ */
+function splitHymn(text, options) {
+  const opts = options || {};
+  const maxLines = clampInt(opts.maxLines, 1, 4, 2);
+  const maxChars = opts.wrap === false ? 0 : clampInt(opts.maxChars, 4, 80, 22);
+  const blocks = normalizeText(text).split("\n\n");
+  const slides = [];
+  blocks.forEach(function (block, blockIndex) {
+    const lines = [];
+    block.split("\n").forEach(function (raw) {
+      const line = raw.trim();
+      if (!line) return;
+      wrapLine(line, maxChars).forEach(function (part) { lines.push(part); });
+    });
+    if (!lines.length) return;
+    chunkBalanced(lines, maxLines).forEach(function (chunk) {
+      slides.push({ lines: chunk, label: "", block: blockIndex, continued: false });
+    });
+  });
+  return slides;
+}
+
+const VERSE_REF_RE = /^((?:[1-3]\s*)?[가-힣]{1,12}\s*\d{1,3}:\d{1,3}(?:\s*[-~–]\s*\d{1,3})?)\s*(.*)$/;
+const VERSE_ONLY_NUM_RE = /^[([]?(\d{1,3})[)\].]?$/;
+const VERSE_PAREN_RE = /^[([]?(\d{1,3})[)\]]\s*(.*)$/;
+const VERSE_JEOL_RE = /^(\d{1,3})\s*절[.:]?\s*(.*)$/;
+const VERSE_DOT_RE = /^(\d{1,3})[.)]\s+(.*)$/;
+const VERSE_SPACE_RE = /^(\d{1,3})\s+(\S.*)$/;
+
+/**
+ * Turn pasted scripture into verses: {label, text}.
+ * Recognises "1 ", "1.", "1)", "(1)", "1절", and references like "창 1:1".
+ */
+function parseVerses(text) {
+  const verses = [];
+  let current = null;
+  function start(label, rest) {
+    current = { label: label, parts: [] };
+    if (rest) current.parts.push(rest);
+    verses.push(current);
+  }
+  normalizeText(text).split("\n").forEach(function (raw) {
+    const line = raw.trim();
+    if (!line) return;
+    let m;
+    if ((m = line.match(VERSE_REF_RE))) { start(m[1], m[2]); return; }
+    if ((m = line.match(VERSE_ONLY_NUM_RE))) { start(m[1], ""); return; }
+    if ((m = line.match(VERSE_PAREN_RE))) { start(m[1], m[2]); return; }
+    if ((m = line.match(VERSE_JEOL_RE))) { start(m[1], m[2]); return; }
+    if ((m = line.match(VERSE_DOT_RE))) { start(m[1], m[2]); return; }
+    if ((m = line.match(VERSE_SPACE_RE))) { start(m[1], m[2]); return; }
+    if (!current) start("", "");
+    current.parts.push(line);
+  });
+  return verses
+    .map(function (v) {
+      return { label: v.label, text: v.parts.join(" ").replace(/\s+/g, " ").trim() };
+    })
+    .filter(function (v) { return v.text || v.label; });
+}
+
+/**
+ * Break one verse into slide-sized line groups: sentences first,
+ * then clauses for a sentence too long for a slide, then hard chunks.
+ */
+function verseUnits(text, maxLines, maxChars) {
+  const linesFor = function (s) { return maxChars ? wrapLine(s, maxChars) : [String(s).trim()]; };
+  const units = [];
+  const sentences = splitSentences(text);
+  (sentences.length ? sentences : [text]).forEach(function (sentence) {
+    splitPhrases(sentence).forEach(function (phrase) {
+      const lines = linesFor(phrase);
+      if (lines.length <= maxLines) units.push(lines);
+      else chunkBalanced(lines, maxLines).forEach(function (c) { units.push(c); });
+    });
+  });
+  if (!units.length) return [linesFor(text)];
+  const packed = [];
+  let cur = [];
+  units.forEach(function (unit) {
+    if (cur.length && cur.length + unit.length > maxLines) { packed.push(cur); cur = []; }
+    cur = cur.concat(unit);
+  });
+  if (cur.length) packed.push(cur);
+  return packed;
+}
+
+/**
+ * Bible passage: one verse never shares a slide with another verse;
+ * a long verse runs on to the next slide at a sentence or clause break.
+ */
+function splitBible(text, options) {
+  const opts = options || {};
+  const maxLines = clampInt(opts.maxLines, 1, 4, 2);
+  const maxChars = opts.wrap === false ? 0 : clampInt(opts.maxChars, 4, 80, 22);
+  const slides = [];
+  parseVerses(text).forEach(function (verse) {
+    const groups = verse.text ? verseUnits(verse.text, maxLines, maxChars) : [[]];
+    groups.forEach(function (lines, i) {
+      slides.push({
+        lines: lines,
+        label: i === 0 ? verse.label : "",
+        continued: i > 0
+      });
+    });
+  });
+  return slides;
+}
+
+/**
+ * The text of one slide, with the verse label when numbers are shown.
+ */
+function slideText(slide, options) {
+  const opts = options || {};
+  if (!slide) return "";
+  const prefix = opts.numbers && slide.label ? slide.label + " " : "";
+  return prefix + (slide.lines || []).join("\n");
+}
+
+/**
+ * All slides as one string: blank line or "---" between slides.
+ */
+function buildExportText(slides, options) {
+  const opts = options || {};
+  const sep = opts.separator === "rule" ? "\n---\n" : "\n\n";
+  return (slides || [])
+    .map(function (s) { return slideText(s, opts); })
+    .filter(function (t) { return t.length > 0; })
+    .join(sep);
+}
+/* CORE:END */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    normalizeText: normalizeText,
+    wrapLine: wrapLine,
+    splitSentences: splitSentences,
+    splitPhrases: splitPhrases,
+    chunkBalanced: chunkBalanced,
+    splitHymn: splitHymn,
+    parseVerses: parseVerses,
+    verseUnits: verseUnits,
+    splitBible: splitBible,
+    slideText: slideText,
+    buildExportText: buildExportText
+  };
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "ministry-toolkit.slide-splitter.v1";
+  const LANG_KEY = "ministry-toolkit.lang";
+
+  const SAMPLES = {
+    hymn:
+      "주님의 사랑이 나를 감싸네\n" +
+      "은혜의 빛으로 길을 비추네\n" +
+      "높은 산 위에도 낮은 골짜기에도\n" +
+      "함께 걸어가리 주의 길 따라서\n" +
+      "\n" +
+      "주님의 은혜는 끝이 없으니\n" +
+      "감사와 찬양을 주께 올리네\n" +
+      "새벽이 올 때에 저녁 해질 때에도\n" +
+      "우리 곁에 계신 주를 찬양해",
+    bible:
+      "1 태초에 하나님이 천지를 창조하시니라\n" +
+      "2 땅이 혼돈하고 공허하며 흑암이 깊음 위에 있고 하나님의 영은 수면 위에 운행하시니라\n" +
+      "3 하나님이 이르시되 빛이 있으라 하시니 빛이 있었고\n" +
+      "4 빛이 하나님이 보시기에 좋았더라 하나님이 빛과 어둠을 나누사\n" +
+      "5 하나님이 빛을 낮이라 부르시고 어둠을 밤이라 부르시니라 저녁이 되고 아침이 되니 이는 첫째 날이니라"
+  };
+
+  const I18N = {
+    ko: {
+      docTitle: "성경·찬양 슬라이드 분할기 · ministry-toolkit",
+      count: "{n}장",
+      empty: "가사나 성경 본문을 붙여 넣으면 여기에 슬라이드가 나타납니다.",
+      gridEmpty: "아직 슬라이드가 없습니다. 왼쪽에 내용을 붙여 넣어 보세요.",
+      placeholderHymn: "가사를 붙여 넣으세요.\n\n빈 줄로 절과 후렴을 구분하면 그 경계를 먼저 지킵니다.",
+      placeholderBible: "성경 본문을 붙여 넣으세요.\n\n예)  1 태초에 하나님이…\n      1. 태초에…   /   1절 태초에…\n      창 1:1 태초에…",
+      prev: "이전 슬라이드",
+      next: "다음 슬라이드",
+      stageAria: "현재 슬라이드 — 누르면 복사됩니다",
+      toastCopyAll: "전체 {n}장을 복사했습니다",
+      toastCopySlide: "{n}번 슬라이드를 복사했습니다",
+      toastCopyEmpty: "복사할 내용이 없습니다",
+      toastCopyFail: "복사에 실패했습니다. 직접 선택해 주세요",
+      toastSampleHymn: "찬양 예시를 불러왔습니다",
+      toastSampleBible: "성경 예시를 불러왔습니다",
+      toastCleared: "입력란을 비웠습니다",
+      toastDownloaded: "TXT 파일로 저장했습니다",
+      confirmClear: "입력한 내용을 모두 지울까요? 되돌릴 수 없습니다."
+    },
+    en: {
+      docTitle: "Bible & Hymn Slide Splitter · ministry-toolkit",
+      count: "{n} slides",
+      empty: "Paste lyrics or a passage and your slides appear here.",
+      gridEmpty: "No slides yet. Paste something on the left to start.",
+      placeholderHymn: "Paste hymn lyrics.\n\nBlank lines mark stanzas or the chorus — those breaks come first.",
+      placeholderBible: "Paste a Bible passage.\n\nE.g.  1 In the beginning…\n      1. In the beginning…   /   1절 …\n      Gen 1:1 In the beginning…",
+      prev: "Previous slide",
+      next: "Next slide",
+      stageAria: "Current slide — click to copy",
+      toastCopyAll: "Copied all {n} slides",
+      toastCopySlide: "Copied slide {n}",
+      toastCopyEmpty: "Nothing to copy yet",
+      toastCopyFail: "Copy failed — please select the text manually",
+      toastSampleHymn: "Loaded the hymn sample",
+      toastSampleBible: "Loaded the Bible sample",
+      toastCleared: "Cleared the input",
+      toastDownloaded: "Saved the .txt file",
+      confirmClear: "Clear everything you typed? This cannot be undone."
+    }
+  };
+
+  const state = {
+    mode: "hymn",
+    hymnText: SAMPLES.hymn,
+    bibleText: SAMPLES.bible,
+    maxLines: 2,
+    wrap: true,
+    maxChars: 22,
+    showNumbers: true,
+    theme: "navy",
+    fontScale: 1,
+    separator: "blank",
+    view: "stage",
+    index: 0,
+    lang: "ko"
+  };
+
+  const el = {
+    input: document.getElementById("input"),
+    sampleHymn: document.getElementById("sample-hymn"),
+    sampleBible: document.getElementById("sample-bible"),
+    clear: document.getElementById("clear"),
+    linesChips: document.getElementById("lines-chips"),
+    wrap: document.getElementById("wrap"),
+    maxChars: document.getElementById("maxchars"),
+    nums: document.getElementById("nums"),
+    numsRow: document.getElementById("nums-row"),
+    themes: document.getElementById("themes"),
+    size: document.getElementById("size"),
+    viewSeg: document.getElementById("view-seg"),
+    count: document.getElementById("count"),
+    stageView: document.getElementById("stage-view"),
+    gridView: document.getElementById("grid-view"),
+    stage: document.getElementById("stage"),
+    stageText: document.getElementById("stage-text"),
+    stageCount: document.getElementById("stage-count"),
+    prev: document.getElementById("prev"),
+    next: document.getElementById("next"),
+    copySlide: document.getElementById("copy-slide"),
+    grid: document.getElementById("grid"),
+    sep: document.getElementById("sep"),
+    copyAll: document.getElementById("copy-all"),
+    download: document.getElementById("download"),
+    toast: document.getElementById("toast")
+  };
+
+  let slides = [];
+
+  function T(key) {
+    const dict = I18N[state.lang] || I18N.ko;
+    return dict[key] != null ? dict[key] : (I18N.ko[key] != null ? I18N.ko[key] : key);
+  }
+  function fill(template, n) {
+    return String(template).replace("{n}", n);
+  }
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  /* ───────── persistence ───────── */
+
+  function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    if (raw) {
+      try {
+        const d = JSON.parse(raw);
+        if (d && typeof d === "object") {
+          if (d.mode === "bible" || d.mode === "hymn") state.mode = d.mode;
+          if (typeof d.hymnText === "string") state.hymnText = d.hymnText;
+          if (typeof d.bibleText === "string") state.bibleText = d.bibleText;
+          state.maxLines = clampInt(d.maxLines, 1, 4, 2);
+          state.wrap = d.wrap !== false;
+          state.maxChars = clampInt(d.maxChars, 4, 60, 22);
+          state.showNumbers = d.showNumbers !== false;
+          if (["navy", "black", "white"].indexOf(d.theme) >= 0) state.theme = d.theme;
+          state.separator = d.separator === "rule" ? "rule" : "blank";
+          state.view = d.view === "grid" ? "grid" : "stage";
+          state.fontScale = isFinite(Number(d.fontScale)) ? Math.min(1.4, Math.max(0.6, Number(d.fontScale))) : 1;
+          state.index = Math.max(0, Math.round(Number(d.index) || 0));
+        }
+      } catch (e) {}
+    }
+    try {
+      const lang = localStorage.getItem(LANG_KEY);
+      if (lang === "en" || lang === "ko") state.lang = lang;
+    } catch (e) {}
+  }
+
+  let saveTimer = null;
+  function save() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          mode: state.mode,
+          hymnText: state.hymnText,
+          bibleText: state.bibleText,
+          maxLines: state.maxLines,
+          wrap: state.wrap,
+          maxChars: state.maxChars,
+          showNumbers: state.showNumbers,
+          theme: state.theme,
+          fontScale: state.fontScale,
+          separator: state.separator,
+          view: state.view,
+          index: state.index
+        }));
+      } catch (e) {}
+    }, 250);
+  }
+
+  function currentText() {
+    return state.mode === "bible" ? state.bibleText : state.hymnText;
+  }
+  function setCurrentText(value) {
+    if (state.mode === "bible") state.bibleText = value;
+    else state.hymnText = value;
+  }
+
+  /* ───────── computing & painting ───────── */
+
+  function computeSlides() {
+    const opts = {
+      maxLines: state.maxLines,
+      wrap: state.wrap,
+      maxChars: state.maxChars
+    };
+    slides = state.mode === "bible"
+      ? splitBible(currentText(), opts)
+      : splitHymn(currentText(), opts);
+    if (state.index > slides.length - 1) state.index = Math.max(0, slides.length - 1);
+    if (state.index < 0) state.index = 0;
+  }
+
+  function slideHtml(slide, options) {
+    const opts = options || {};
+    const lines = (slide && slide.lines) || [];
+    if (!lines.length) {
+      return slide && slide.label && opts.numbers
+        ? '<div class="line"><span class="ln"><span class="vnum">' + esc(slide.label) + "</span></span></div>"
+        : "";
+    }
+    return lines.map(function (line, i) {
+      let inner = "";
+      if (i === 0 && opts.numbers && slide.label) {
+        inner += '<span class="vnum">' + esc(slide.label) + "</span>";
+      }
+      return '<div class="line"><span class="ln">' + inner + esc(line) + "</span></div>";
+    }).join("");
+  }
+
+  function paintCount() {
+    el.count.textContent = fill(T("count"), slides.length);
+  }
+
+  function paintNav() {
+    el.prev.disabled = state.index <= 0 || !slides.length;
+    el.next.disabled = state.index >= slides.length - 1;
+    el.stageCount.textContent = slides.length ? (state.index + 1) + " / " + slides.length : "0 / 0";
+    el.copySlide.disabled = !slides.length;
+    el.stage.setAttribute("aria-label", T("stageAria"));
+    el.prev.setAttribute("aria-label", T("prev"));
+    el.next.setAttribute("aria-label", T("next"));
+  }
+
+  function fitText(node, boxW, boxH) {
+    const lines = node.querySelectorAll(".line");
+    if (!lines.length) return;
+    node.style.fontSize = "40px";
+    let widest = 1;
+    lines.forEach(function (line) {
+      const span = line.firstElementChild || line;
+      widest = Math.max(widest, span.offsetWidth);
+    });
+    const tall = node.offsetHeight || 1;
+    const byWidth = 40 * (boxW / widest);
+    const byHeight = 40 * (boxH / tall);
+    let size = Math.min(byWidth, byHeight) * state.fontScale;
+    size = Math.max(6, Math.min(size, 400));
+    node.style.fontSize = size.toFixed(1) + "px";
+  }
+
+  function paintStage() {
+    const slide = slides[state.index];
+    el.stage.setAttribute("data-theme", state.theme);
+    if (!slide) {
+      el.stageText.innerHTML = '<div class="empty-msg">' + esc(T("empty")) + "</div>";
+      el.stageText.style.fontSize = "14px";
+    } else {
+      el.stageText.innerHTML = slideHtml(slide, { numbers: state.showNumbers });
+      const w = el.stage.clientWidth * 0.86;
+      const h = el.stage.clientHeight * 0.72;
+      if (w > 0 && h > 0) fitText(el.stageText, w, h);
+    }
+    paintNav();
+  }
+
+  let gridDirty = true;
+
+  function paintGrid() {
+    gridDirty = false;
+    if (!slides.length) {
+      el.grid.innerHTML = '<p class="grid-empty">' + esc(T("gridEmpty")) + "</p>";
+      return;
+    }
+    const html = slides.map(function (slide, i) {
+      return '<div class="mini" data-index="' + i + '" role="button" tabindex="0" aria-label="' +
+        fill(state.lang === "en" ? "Slide {n}" : "{n}번 슬라이드", i + 1) + '">' +
+        '<div class="mini-stage" data-theme="' + state.theme + '">' +
+        '<div class="mini-inner"><div class="slide-text">' + slideHtml(slide, { numbers: state.showNumbers }) + "</div></div>" +
+        "</div>" +
+        '<span class="mini-num">' + (i + 1) + "</span>" +
+        "</div>";
+    }).join("");
+    el.grid.innerHTML = html;
+    el.grid.querySelectorAll(".mini").forEach(function (card) {
+      const stageEl = card.querySelector(".mini-stage");
+      const textEl = card.querySelector(".slide-text");
+      fitText(textEl, 640 * 0.86, 360 * 0.72);
+      const scale = card.clientWidth / 640;
+      stageEl.style.transform = "scale(" + scale + ")";
+    });
+  }
+
+  function repaintGridIfVisible() {
+    if (state.view === "grid") paintGrid();
+    else gridDirty = true;
+  }
+
+  function render() {
+    computeSlides();
+    paintCount();
+    paintStage();
+    repaintGridIfVisible();
+  }
+
+  /* ───────── text handling ───────── */
+
+  let textTimer = null;
+  function onTextInput() {
+    setCurrentText(el.input.value);
+    if (textTimer) clearTimeout(textTimer);
+    textTimer = setTimeout(function () {
+      computeSlides();
+      paintCount();
+      paintStage();
+      repaintGridIfVisible();
+      save();
+    }, 120);
+  }
+
+  function switchMode(mode) {
+    if (mode === state.mode) return;
+    state.mode = mode;
+    state.index = 0;
+    el.input.value = currentText();
+    el.numsRow.style.display = mode === "bible" ? "" : "none";
+    document.querySelectorAll("[data-mode]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === mode));
+    });
+    el.input.placeholder = T(mode === "bible" ? "placeholderBible" : "placeholderHymn");
+    render();
+    save();
+  }
+
+  function applyLang() {
+    document.documentElement.lang = state.lang;
+    document.querySelectorAll("[data-ko][data-en]").forEach(function (node) {
+      node.textContent = node.getAttribute("data-" + state.lang);
+    });
+    document.title = T("docTitle");
+    document.querySelectorAll(".lang-toggle button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === state.lang));
+    });
+    el.input.placeholder = T(state.mode === "bible" ? "placeholderBible" : "placeholderHymn");
+    paintCount();
+    paintStage();
+    repaintGridIfVisible();
+  }
+
+  /* ───────── copy / download ───────── */
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () {
+        return legacyCopy(text);
+      });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function legacyCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove("show"); }, 2200);
+  }
+
+  function copyOne(index) {
+    const slide = slides[index];
+    if (!slide) { toast(T("toastCopyEmpty")); return; }
+    const text = slideText(slide, { numbers: state.showNumbers });
+    copyText(text).then(function (ok) {
+      toast(ok ? fill(T("toastCopySlide"), index + 1) : T("toastCopyFail"));
+    });
+  }
+
+  function copyAll() {
+    if (!slides.length) { toast(T("toastCopyEmpty")); return; }
+    const text = buildExportText(slides, { numbers: state.showNumbers, separator: state.separator });
+    copyText(text).then(function (ok) {
+      toast(ok ? fill(T("toastCopyAll"), slides.length) : T("toastCopyFail"));
+    });
+  }
+
+  function download() {
+    if (!slides.length) { toast(T("toastCopyEmpty")); return; }
+    const text = buildExportText(slides, { numbers: state.showNumbers, separator: state.separator });
+    const date = new Date();
+    const stamp = date.getFullYear() +
+      ("0" + (date.getMonth() + 1)).slice(-2) +
+      ("0" + date.getDate()).slice(-2);
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ministry-toolkit-slides-" + stamp + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast(T("toastDownloaded"));
+  }
+
+  /* ───────── controls ───────── */
+
+  function setLines(n) {
+    state.maxLines = clampInt(n, 1, 4, 2);
+    el.linesChips.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-lines")) === state.maxLines));
+    });
+    render();
+    save();
+  }
+
+  function setTheme(theme) {
+    state.theme = theme;
+    el.themes.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-theme") === theme));
+    });
+    el.stage.setAttribute("data-theme", theme);
+    if (state.view === "grid") paintGrid();
+    render();
+    save();
+  }
+
+  function setView(view) {
+    state.view = view;
+    el.viewSeg.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === view));
+    });
+    el.stageView.hidden = view !== "stage";
+    el.gridView.hidden = view !== "grid";
+    if (view === "grid") paintGrid();
+    else paintStage();
+    save();
+  }
+
+  function syncControls() {
+    el.linesChips.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-lines")) === state.maxLines));
+    });
+    el.wrap.checked = state.wrap;
+    el.maxChars.value = state.maxChars;
+    el.maxChars.disabled = !state.wrap;
+    el.nums.checked = state.showNumbers;
+    el.themes.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-theme") === state.theme));
+    });
+    el.size.value = String(Math.round(state.fontScale * 100));
+    el.sep.value = state.separator;
+    el.viewSeg.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === state.view));
+    });
+    el.stageView.hidden = state.view !== "stage";
+    el.gridView.hidden = state.view !== "grid";
+    el.numsRow.style.display = state.mode === "bible" ? "" : "none";
+    document.querySelectorAll("[data-mode]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === state.mode));
+    });
+    el.input.value = currentText();
+    el.input.placeholder = T(state.mode === "bible" ? "placeholderBible" : "placeholderHymn");
+  }
+
+  /* ───────── events ───────── */
+
+  el.input.addEventListener("input", onTextInput);
+
+  document.querySelectorAll("[data-mode]").forEach(function (b) {
+    b.addEventListener("click", function () { switchMode(b.getAttribute("data-mode")); });
+  });
+
+  document.querySelectorAll(".lang-toggle button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.lang = b.getAttribute("data-lang") === "en" ? "en" : "ko";
+      try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) {}
+      applyLang();
+    });
+  });
+
+  el.linesChips.addEventListener("click", function (ev) {
+    const btn = ev.target.closest("button[data-lines]");
+    if (btn) setLines(btn.getAttribute("data-lines"));
+  });
+
+  el.wrap.addEventListener("change", function () {
+    state.wrap = el.wrap.checked;
+    el.maxChars.disabled = !state.wrap;
+    render();
+    save();
+  });
+
+  el.maxChars.addEventListener("input", function () {
+    const v = clampInt(el.maxChars.value, 4, 60, 22);
+    state.maxChars = v;
+    if (el.maxChars.value !== "" && Number(el.maxChars.value) !== v) el.maxChars.value = String(v);
+    render();
+    save();
+  });
+
+  el.nums.addEventListener("change", function () {
+    state.showNumbers = el.nums.checked;
+    render();
+    save();
+  });
+
+  el.themes.addEventListener("click", function (ev) {
+    const btn = ev.target.closest("button[data-theme]");
+    if (btn) setTheme(btn.getAttribute("data-theme"));
+  });
+
+  el.size.addEventListener("input", function () {
+    state.fontScale = Math.min(1.4, Math.max(0.6, Number(el.size.value) / 100));
+    paintStage();
+    if (state.view === "grid") paintGrid();
+    save();
+  });
+
+  el.viewSeg.addEventListener("click", function (ev) {
+    const btn = ev.target.closest("button[data-view]");
+    if (btn) setView(btn.getAttribute("data-view"));
+  });
+
+  el.prev.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    if (state.index > 0) { state.index--; paintStage(); save(); }
+  });
+  el.next.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    if (state.index < slides.length - 1) { state.index++; paintStage(); save(); }
+  });
+
+  el.stage.addEventListener("click", function (ev) {
+    if (ev.target.closest(".nav")) return;
+    copyOne(state.index);
+  });
+  el.stage.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); copyOne(state.index); }
+  });
+
+  el.copySlide.addEventListener("click", function () { copyOne(state.index); });
+  el.copyAll.addEventListener("click", copyAll);
+  el.download.addEventListener("click", download);
+
+  el.sep.addEventListener("change", function () {
+    state.separator = el.sep.value === "rule" ? "rule" : "blank";
+    save();
+  });
+
+  el.grid.addEventListener("click", function (ev) {
+    const card = ev.target.closest(".mini");
+    if (card) copyOne(Number(card.getAttribute("data-index")));
+  });
+  el.grid.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    const card = ev.target.closest(".mini");
+    if (!card) return;
+    ev.preventDefault();
+    copyOne(Number(card.getAttribute("data-index")));
+  });
+
+  el.sampleHymn.addEventListener("click", function () {
+    state.hymnText = SAMPLES.hymn;
+    if (state.mode !== "hymn") switchMode("hymn");
+    state.index = 0;
+    el.input.value = state.hymnText;
+    render();
+    save();
+    toast(T("toastSampleHymn"));
+  });
+
+  el.sampleBible.addEventListener("click", function () {
+    state.bibleText = SAMPLES.bible;
+    if (state.mode !== "bible") switchMode("bible");
+    state.index = 0;
+    el.input.value = state.bibleText;
+    render();
+    save();
+    toast(T("toastSampleBible"));
+  });
+
+  el.clear.addEventListener("click", function () {
+    if (!el.input.value) return;
+    if (!confirm(T("confirmClear"))) return;
+    setCurrentText("");
+    el.input.value = "";
+    state.index = 0;
+    render();
+    save();
+    toast(T("toastCleared"));
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    const tag = (ev.target && ev.target.tagName) || "";
+    if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
+    if (state.view !== "stage") return;
+    if (ev.key === "ArrowRight" && state.index < slides.length - 1) {
+      state.index++; paintStage(); save();
+    } else if (ev.key === "ArrowLeft" && state.index > 0) {
+      state.index--; paintStage(); save();
+    }
+  });
+
+  let resizeTimer = null;
+  window.addEventListener("resize", function () {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (state.view === "stage") paintStage();
+      else paintGrid();
+    }, 120);
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      if (state.view === "stage") paintStage();
+      else if (state.view === "grid") paintGrid();
+    });
+  }
+
+  /* ───────── boot ───────── */
+  load();
+  syncControls();
+  applyLang();
+  render();
+})();
+</script>
+</body>
+</html>
