@@ -192,19 +192,21 @@
 
   /* grid view */
   .grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px;
-    max-height: min(62vh, 540px); overflow: auto; padding-right: 2px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 9px;
+    max-height: min(64vh, 560px); overflow: auto; padding: 2px;
   }
   .mini {
     position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
     border: 1px solid var(--line); cursor: copy; background: #000; padding: 0;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
+  .mini:hover, .mini:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .mini-stage { position: absolute; left: 0; top: 0; width: 640px; height: 360px; transform-origin: 0 0; }
   .mini-inner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
   .mini-num {
-    position: absolute; left: 5px; top: 5px; font-size: 10px; font-weight: 700; line-height: 1;
-    padding: 3px 5px; border-radius: 999px; background: rgba(0, 0, 0, 0.5); color: #fff;
+    position: absolute; left: 5px; top: 5px; font-size: 10.5px; font-weight: 700; line-height: 1;
+    padding: 3px 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.55); color: #fff;
     font-variant-numeric: tabular-nums;
   }
   .grid-empty { grid-column: 1 / -1; margin: 0; padding: 26px 12px; text-align: center; color: var(--ink-soft); font-size: 13.5px; }
@@ -981,8 +983,9 @@ if (typeof module !== "undefined" && module.exports) {
       return;
     }
     const html = slides.map(function (slide, i) {
-      return '<div class="mini" data-index="' + i + '" role="button" tabindex="0" aria-label="' +
-        fill(state.lang === "en" ? "Slide {n}" : "{n}번 슬라이드", i + 1) + '">' +
+      const title = slideText(slide, { numbers: state.showNumbers }).replace(/\n/g, " · ");
+      return '<div class="mini" data-index="' + i + '" role="button" tabindex="0" title="' + esc(title) +
+        '" aria-label="' + fill(state.lang === "en" ? "Slide {n}" : "{n}번 슬라이드", i + 1) + '">' +
         '<div class="mini-stage" data-theme="' + state.theme + '">' +
         '<div class="mini-inner"><div class="slide-text">' + slideHtml(slide, { numbers: state.showNumbers }) + "</div></div>" +
         "</div>" +
@@ -993,7 +996,7 @@ if (typeof module !== "undefined" && module.exports) {
     el.grid.querySelectorAll(".mini").forEach(function (card) {
       const stageEl = card.querySelector(".mini-stage");
       const textEl = card.querySelector(".slide-text");
-      fitText(textEl, 640 * 0.86, 360 * 0.72);
+      fitText(textEl, 640 * 0.82, 360 * 0.60);
       const scale = card.clientWidth / 640;
       stageEl.style.transform = "scale(" + scale + ")";
     });
