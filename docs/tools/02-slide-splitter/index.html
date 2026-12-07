@@ -169,7 +169,7 @@
   }
 
   .nav {
-    position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px;
+    position: absolute; bottom: 8px; width: 32px; height: 32px;
     border-radius: 50%; border: 0; display: grid; place-items: center; font-size: 18px; line-height: 1;
     cursor: pointer; background: rgba(255, 255, 255, 0.16); color: inherit; opacity: 0.85;
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
@@ -181,7 +181,7 @@
   .stage[data-theme="white"] .nav { background: rgba(0, 0, 0, 0.07); color: #12181d; }
 
   .stage-count {
-    position: absolute; right: 8px; bottom: 8px; font-size: 11.5px; font-weight: 600;
+    position: absolute; right: 8px; top: 8px; font-size: 11.5px; font-weight: 600;
     padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.16);
     color: inherit; letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
   }
@@ -326,8 +326,8 @@
 
       <div class="controls">
         <div class="control">
-          <span class="k" data-ko="화면당 줄 수" data-en="Lines per slide">화면당 줄 수</span>
-          <div class="chips" id="lines-chips" role="group" aria-label="Lines per slide" data-ko-aria="화면당 줄 수" data-en-aria="Lines per slide">
+          <span class="k" id="lines-label" data-ko="화면당 줄 수" data-en="Lines per slide">화면당 줄 수</span>
+          <div class="chips" id="lines-chips" role="group" aria-labelledby="lines-label">
             <button type="button" data-lines="1">1</button>
             <button type="button" data-lines="2">2</button>
             <button type="button" data-lines="3">3</button>
@@ -336,25 +336,25 @@
         </div>
 
         <div class="control">
-          <span class="k" data-ko="긴 줄 자동 나눔" data-en="Wrap long lines">긴 줄 자동 나눔</span>
+          <span class="k" id="wrap-label" data-ko="긴 줄 자동 나눔" data-en="Wrap long lines">긴 줄 자동 나눔</span>
           <div class="inline">
-            <input type="checkbox" id="wrap" checked aria-label="Wrap long lines" />
+            <input type="checkbox" id="wrap" checked aria-labelledby="wrap-label" />
             <input type="number" class="num-in" id="maxchars" min="4" max="60" step="1" inputmode="numeric" value="22" aria-label="Max characters per line" />
             <span class="unit" data-ko="자" data-en="chars">자</span>
           </div>
         </div>
 
         <div class="control" id="nums-row">
-          <span class="k" data-ko="절 번호" data-en="Verse numbers">절 번호</span>
+          <span class="k" id="nums-label" data-ko="절 번호" data-en="Verse numbers">절 번호</span>
           <label class="inline" style="gap:6px; cursor:pointer;">
-            <input type="checkbox" id="nums" checked />
+            <input type="checkbox" id="nums" checked aria-labelledby="nums-label" />
             <span class="unit" style="font-size:13px" data-ko="화면에 표시" data-en="Show on slides">화면에 표시</span>
           </label>
         </div>
 
         <div class="control">
-          <span class="k" data-ko="배경" data-en="Background">배경</span>
-          <div class="themes" id="themes" role="group" aria-label="Background theme">
+          <span class="k" id="theme-label" data-ko="배경" data-en="Background">배경</span>
+          <div class="themes" id="themes" role="group" aria-labelledby="theme-label">
             <button type="button" data-theme="navy" aria-pressed="true"><span class="sw navy"></span><span data-ko="네이비" data-en="Navy">네이비</span></button>
             <button type="button" data-theme="black" aria-pressed="false"><span class="sw black"></span><span data-ko="블랙" data-en="Black">블랙</span></button>
             <button type="button" data-theme="white" aria-pressed="false"><span class="sw white"></span><span data-ko="화이트" data-en="White">화이트</span></button>
@@ -362,8 +362,8 @@
         </div>
 
         <div class="control">
-          <span class="k" data-ko="글자 크기" data-en="Text size">글자 크기</span>
-          <input type="range" id="size" min="60" max="140" step="5" value="100" aria-label="Text size" />
+          <span class="k" id="size-label" data-ko="글자 크기" data-en="Text size">글자 크기</span>
+          <input type="range" id="size" min="60" max="140" step="5" value="100" aria-labelledby="size-label" />
         </div>
       </div>
     </section>
